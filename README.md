@@ -22,7 +22,17 @@ Write tools (subscribe/unsubscribe, playlists, comments, metadata, upload) are p
 - Neon Postgres database `mcp_hub` in project `flat-fire-34327533` (Sydney).
 - WorkOS AuthKit project, Google Cloud project with YouTube Data API v3, and an OpenAI-compatible API key.
 
-## Setup
+## Guided setup (recommended)
+
+`scripts/setup-wizard.sh` walks you through every manual dashboard step (WorkOS, Google, Neon), opens each page, captures values, and writes them to `.env.local`. Run it from the repo root:
+
+```sh
+"C:\Program Files\Git\bin\bash.exe" scripts/setup-wizard.sh
+```
+
+It asks for secrets with hidden input and is safe to re-run — existing values are offered as defaults. Google is configured in **Personal mode** (single account, no 7-day refresh-token expiry). The refresh token is fed directly to `token:set` and is never written to `.env.local`.
+
+## Manual setup
 
 1. Install and build:
 

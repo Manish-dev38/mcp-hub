@@ -19,7 +19,7 @@ Build one new Next.js application in TypeScript that serves (a) a stateless Stre
 7. As the owner, I want a Google Cloud OAuth client separate from the WorkOS client, so that YouTube API credentials never leak into MCP access tokens.
 8. As the owner, I want the Google refresh token encrypted at rest in Neon with the key in an environment variable, so that a database read cannot expose it.
 9. As the owner, I want the Google token refreshed automatically, so that I do not have to re-authorize after every expiry.
-10. As the owner, I want the YouTube Data API enabled in testing mode with myself as test user, so that I can use sensitive scopes without a public verification review.
+10. As the owner, I want the Google OAuth client configured in Personal mode for my single account, so that I can use `youtube.readonly` without a public verification review or 7-day test-user token expiry.
 11. As a ChatGPT user, I want to add the server as a custom MCP connector with OAuth, so that I can ask ChatGPT to look up my YouTube data.
 12. As an OpenCode user, I want to add the server as a remote MCP with OAuth auto-discovery, so that I can use the same tools in my terminal.
 13. As a website user, I want a minimal chat page where I can type requests, so that I can drive the tools without leaving my browser.
@@ -96,7 +96,7 @@ Build one new Next.js application in TypeScript that serves (a) a stateless Stre
 - The 11 write/OAuth tools (`subscribe_to_channel`, `unsubscribe_from_channel`, `list_playlists`, `get_playlist_items`, `create_playlist`, `add_to_playlist`, `remove_from_playlist`, `post_comment`, `reply_to_comment`, `update_video_metadata`, `upload_video`) are pass 2.
 - Facebook, Instagram, and X MCP servers are out of scope beyond the shared monorepo seam.
 - No paid transcript API, no residential/mobile proxy, and no scraping of social platforms.
-- No custom apex domain, no multi-user support, and no public OAuth verification for sensitive scopes (testing mode with the owner as test user only).
+- No custom apex domain, no multi-user support, and no public OAuth verification for sensitive scopes (Google Personal mode, single owner account only).
 - No saved conversations in the database, no model picker, and no tool-call transparency panel in pass 1.
 - No observability stack, rate limiting beyond platform defaults, or WAF configuration in pass 1.
 
