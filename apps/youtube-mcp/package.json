@@ -8,6 +8,7 @@
     "mcp:stdio": "tsx src/stdio.ts",
     "model:check": "tsx src/check-model.ts",
     "token:set": "tsx src/set-google-token.ts",
+    "google:auth": "tsx src/get-google-refresh-token.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
