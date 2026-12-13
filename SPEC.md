@@ -6,7 +6,7 @@ Manish wants a personal YouTube MCP server that can fetch video details, caption
 
 ## Solution
 
-Build one new Next.js application in TypeScript that serves (a) a stateless Streamable HTTP MCP endpoint at `/mcp` and (b) a minimal streaming chat UI. Ship 11 read-only tools in pass 1 and defer 11 write/OAuth tools to pass 2. Gate MCP access with OAuth 2.1 via WorkOS AuthKit so ChatGPT and OpenCode can connect with real CIMD/OAuth discovery. Use a separate Google OAuth client solely for YouTube Data API access, with the refresh token encrypted at rest in Neon Postgres. Fetch transcripts through a free `youtube-transcript-api` adapter with a local stdio entry point for reliable home-IP use; on Vercel, return a clear structured error when the upstream blocks the request. Organize the code as a pnpm/Turborepo monorepo so future platform MCP servers can share a core package while deploying independently.
+Build one new Next.js application in TypeScript that serves (a) a stateless Streamable HTTP MCP endpoint at `/mcp` and (b) a minimal streaming chat UI. Ship 9 read-only tools in pass 1 and defer 11 write/OAuth tools to pass 2. Gate MCP access with OAuth 2.1 via WorkOS AuthKit so ChatGPT and OpenCode can connect with real CIMD/OAuth discovery. Use a separate Google OAuth client solely for YouTube Data API access, with the refresh token encrypted at rest in Neon Postgres. Fetch transcripts through a free `youtube-transcript-api` adapter with a local stdio entry point for reliable home-IP use; on Vercel, return a clear structured error when the upstream blocks the request. Organize the code as a pnpm/Turborepo monorepo so future platform MCP servers can share a core package while deploying independently.
 
 ## User Stories
 
@@ -48,7 +48,7 @@ Build one new Next.js application in TypeScript that serves (a) a stateless Stre
 36. As the owner, I want auto-generated captions as a fallback, so that videos without manual subtitles still produce a transcript.
 37. As the owner, I want language preference `en` with fallback to any available language, so that English transcripts are chosen when possible.
 38. As the owner, I want fetched transcripts cached for 24 hours in Neon, so that repeat queries do not hit YouTube again.
-39. As the owner, I want search results cached server-side, so that the 10,000-unit daily API budget is not wasted on repeated queries.
+39. As the owner, I want search results cached server-side, so that the separate 100-call/day `search.list` bucket is not wasted on repeated queries.
 40. As the owner, I want transcript failures on Vercel to return a structured hint to run the local stdio MCP, so that I know how to get a full transcript when datacenter IPs are blocked.
 41. As the owner, I want a local stdio entry point for the same tool implementations, so that I can use them from my home IP through MCP Inspector or OpenCode.
 42. As the owner, I want no paid transcript API and no residential proxy, so that the tool stays free.
@@ -84,7 +84,7 @@ Build one new Next.js application in TypeScript that serves (a) a stateless Stre
 ## Testing Decisions
 
 - A good test asserts externally observable behavior only: tool names, input schemas, returned content, pagination behavior, and error shape. It must not assert internal function calls or database queries.
-- Primary seam: the MCP tool interface itself. Drive the same core tools through the local stdio server with an MCP client (MCP Inspector) so that all 11 pass-1 tools can be exercised without Vercel auth or network dependency.
+- Primary seam: the MCP tool interface itself. Drive the same core tools through the local stdio server with an MCP client (MCP Inspector) so that all 9 pass-1 tools can be exercised without Vercel auth or network dependency.
 - Secondary seam: the deployed `/mcp` endpoint, tested once end-to-end with an MCP client using the real OAuth flow to prove PRM discovery, CIMD, and resource-indicator validation work.
 - Chat seam: the chat page driven in a browser to confirm a user prompt results in streamed output and at least one MCP tool invocation.
 - Transcript adapter seam: test with recorded transcript fixtures and an injected fetch/child-process boundary, because YouTube responses and IP blocking are not deterministic. These tests assert caption preference, language fallback, time-range slicing, and the structured blocked error.
@@ -104,7 +104,7 @@ Build one new Next.js application in TypeScript that serves (a) a stateless Stre
 
 - There is no official YouTube MCP server; this spec defines its own tool set from the owner's checklist.
 - The free transcript path is expected to fail from Vercel (datacenter IP blocking). This is accepted: the hosted server returns a clear error, and the local stdio server is the reliable path for full transcripts.
-- YouTube Data API default quota is 10,000 units/day; `search.list` costs 100 units per call. Caching and uploads-playlist-based feeds are required to stay within budget.
+- YouTube Data API quota: 10,000 units/day for most endpoints, plus a separate 100-call/day bucket for `search.list` and 100-call/day for `videos.insert` (since 2026-06-01). Caching and uploads-playlist-based feeds keep us within both budgets.
 - Vercel function default timeout is 300s and response bodies are capped at 4.5 MB; pagination and time ranges keep tools within those limits.
 - Vercel KV and Vercel Postgres are deprecated; Neon and Upstash are the supported storage options, and Neon was chosen for the durable encrypted token row.
 - Google Identity cannot act as the MCP authorization server because it lacks DCR/CIMD; WorkOS was selected for that role.
